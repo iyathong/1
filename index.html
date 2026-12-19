@@ -2,32 +2,564 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>나의 첫 번째 웹사이트</title>
-  <style>
-    body {
-      background: #f0f4ff;
-      font-family: sans-serif;
-      text-align: center;
-      padding: 100px 20px;
-    }
-    h1 { color: #3454d1; }
-    button {
-      padding: 12px 24px;
-      background: #3454d1;
-      color: white;
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>배구공 제작소</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;font-family:Arial,sans-serif;
+ background:linear-gradient(135deg,#e8f3ff,#fff1dc);
+ color:#192b45
+}
+button{cursor:pointer;border:0;border-radius:12px;padding:12px 18px;font-weight:bold}
+.wrap{max-width:1100px;margin:auto;padding:25px 15px}
+header{text-align:center;margin-bottom:20px}
+header h1{font-size:38px}
+.panel{background:white;padding:20px;border-radius:18px;
+ box-shadow:0 5px 20px #0001;margin-bottom:15px}
+.hidden{display:none!important}
+.primary{background:#276bd1;color:white}
+.secondary{background:#e8eff9;color:#192b45}
+.levels{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.level{background:#e8eff9;border:2px solid transparent}
+.level.selected{border-color:#276bd1;background:#dcecff}
+.setup{text-align:center;max-width:650px;margin:40px auto}
+.hud{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat{text-align:center}
+.stat small{display:block;color:#777}
+.stat strong{font-size:24px}
+.timer strong{color:#e04444}
+.phasebar{display:flex;gap:10px;margin-bottom:15px}
+.phase{flex:1;text-align:center;padding:13px;background:#e5eaf0;border-radius:12px}
+.phase.active{background:#dcecff;color:#1457a8}
+.phase.done{background:#e2f7eb;color:#18794e}
+.layout{display:grid;grid-template-columns:.9fr 1.1fr;gap:15px}
+.materials{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.material{
+ background:#f8fbff;border:2px solid #dce5ef;
+ border-radius:13px;padding:12px 5px;text-align:center;
+ cursor:grab;user-select:none;touch-action:none
+}
+.material span{font-size:27px;display:block}
+.material b{font-size:13px}
+.material small{display:block;color:#777;font-size:11px}
+.recipe{
+ border:2px dashed #c8d5e5;border-radius:13px;
+ padding:12px;margin-bottom:10px;background:#f8fbff
+}
+.recipe.complete{border:2px solid #63b58b;background:#effff5}
+.recipehead{display:flex;align-items:center;gap:10px}
+.recipehead span{font-size:27px}
+.recipehead small{display:block;color:#777;margin-top:4px}
+.ingredient-slots{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.ingredient-slot{
+ background:white;border:1px dashed #b9c8da;
+ padding:8px;border-radius:8px;font-size:12px
+}
+.ingredient-slot.filled{background:#e8fff0;border:1px solid #65b58b;color:#18794e;font-weight:bold}
+.message{text-align:center;color:#2465bb;font-weight:bold;min-height:25px}
+.progress{height:10px;background:#e8edf4;border-radius:20px;overflow:hidden}
+.progress span{display:block;height:100%;width:0;background:#36b37e}
+.component-list{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.component{
+ background:#effff5;border:2px solid #63b58b;
+ padding:15px;border-radius:12px;text-align:center;cursor:grab
+}
+.component span{font-size:30px;display:block}
+.component b{display:block}
+.assembly{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.dropzone{
+ min-height:65px;border:2px dashed #b9c8da;
+ border-radius:12px;padding:10px;margin-bottom:8px;
+ display:flex;align-items:center;gap:10px;background:#f8fbff
+}
+.dropzone.done{border:2px solid #63b58b;background:#effff5}
+.dropzone span{font-size:25px}
+.dropzone small{display:block;color:#777}
+.ball{
+ width:155px;height:155px;border-radius:50%;
+ margin:auto;background:radial-gradient(circle at 35% 28%,white,#d9e8ff);
+ border:7px solid white;box-shadow:inset -12px -12px 20px #7893b855,0 10px 25px #0002;
+ position:relative
+}
+.ball:before,.ball:after{
+ content:"";position:absolute;border:5px solid #276bd1;
+ border-radius:50%;width:180px;height:80px;left:-20px;top:30px;
+ transform:rotate(48deg)
+}
+.ball:after{transform:rotate(-48deg);border-color:#ff9f1c}
+.overlay{
+ position:fixed;inset:0;background:#0009;
+ display:grid;place-items:center;padding:15px;z-index:5
+}
+.modal{background:white;padding:25px;border-radius:18px;max-width:550px;width:100%;max-height:85vh;overflow:auto}
+.modal li{margin:10px 0;line-height:1.5}
+.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:15px}
+@media(max-width:750px){
+ .layout,.assembly{grid-template-columns:1fr}
+ header h1{font-size:29px}
+}
+</style>
 </head>
 <body>
-  <h1>안녕하세요!</h1>
-  <p>나의 첫 번째 웹사이트입니다.</p>
-  <button onclick="alert('환영합니다!')">
-    클릭하기
-  </button>
+<div class="wrap">
+
+<header>
+<h1>🏐 배구공 제작소</h1>
+<p>재료를 조합해 핵심 부품을 만들고 배구공을 완성하세요!</p>
+</header>
+
+<section id="setup" class="panel setup">
+<h2>난이도를 선택하세요</h2>
+<p>제한 시간 안에 배구공 제작을 완료해야 합니다.</p>
+<div class="levels">
+<button class="level selected" data-time="180">쉬움 · 60초</button>
+<button class="level" data-time="140">보통 · 45초</button>
+<button class="level" data-time="100">어려움 · 30초</button>
+</div>
+<br>
+<button class="primary" id="start">게임 시작 ▶</button>
+<button class="secondary" id="rulesOpen">📖 게임 방법</button>
+</section>
+
+<section id="game" class="hidden">
+
+<div class="hud">
+<div class="panel stat timer">
+<small>남은 시간</small><strong id="time">180초</strong>
+</div>
+<div class="panel stat">
+<small>완성 부품</small><strong id="count">0 / 4</strong>
+</div>
+<div class="panel stat">
+<small>점수</small><strong id="score">0점</strong>
+</div>
+</div>
+
+<div class="phasebar">
+<div class="phase active" id="phase1">1단계 · 핵심 부품 제작</div>
+<div class="phase" id="phase2">2단계 · 배구공 조립</div>
+</div>
+
+<div id="making" class="layout">
+
+<div class="panel">
+<h3>🧰 재료 창고</h3>
+<p>필요한 재료를 끌어서 제작대에 넣으세요.</p>
+<div class="materials" id="materials">
+
+<div class="material" draggable="true" data-id="rubber">
+<span>🟤</span><b>NR 천연고무</b><small>탄성 재료</small>
+</div>
+<div class="material" draggable="true" data-id="butyl">
+<span>⚫</span><b>부틸 고무</b><small>기밀성 재료</small>
+</div>
+<div class="material" draggable="true" data-id="fabric">
+<span>🧵</span><b>폴리에스터 섬유</b><small>보강 재료</small>
+</div>
+<div class="material" draggable="true" data-id="nylon">
+<span>🪡</span><b>나일론 실</b><small>섬유 보강</small>
+</div>
+<div class="material" draggable="true" data-id="leather">
+<span>⬜</span><b>합성가죽</b><small>외피 재료</small>
+</div>
+<div class="material" draggable="true" data-id="valve">
+<span>🔘</span><b>공기 주입 밸브</b><small>공기 주입</small>
+</div>
+<div class="material" draggable="true" data-id="adhesive">
+<span>🧴</span><b>접착제</b><small>결합 재료</small>
+</div>
+<div class="material" draggable="true" data-id="sulfur">
+<span>🟡</span><b>황(가황제)</b><small>고무 강화</small>
+</div>
+<div class="material" draggable="true" data-id="carbon">
+<span>⚫</span><b>카본 블랙</b><small>고무 보강</small>
+</div>
+<div class="material" draggable="true" data-id="zinc">
+<span>⚪</span><b>산화아연</b><small>가황 보조제</small>
+</div>
+<div class="material" draggable="true" data-id="accelerator">
+<span>⚗️</span><b>가황 촉진제</b><small>고무 배합 보조</small>
+</div>
+<div class="material" draggable="true" data-id="pigment">
+<span>🎨</span><b>안료</b><small>외피 색상</small>
+</div>
+
+</div>
+<p id="message" class="message">14개의 재료를 정확한 위치에 넣으세요!</p>
+</div>
+
+<div class="panel">
+<h3>🛠️ 핵심 부품 제작대</h3>
+
+<div id="recipes">
+
+<div class="recipe" data-recipe="bladder">
+<div class="recipehead"><span>⚫</span><div><b>① 공기 주머니</b><small>부틸 고무 + 밸브 + 접착제</small></div></div>
+<div class="ingredient-slots">
+<div class="ingredient-slot" data-need="butyl">부틸 고무</div>
+<div class="ingredient-slot" data-need="valve">밸브</div>
+<div class="ingredient-slot" data-need="adhesive">접착제</div>
+</div>
+</div>
+
+<div class="recipe" data-recipe="core">
+<div class="recipehead"><span>🟤</span><div><b>② 탄성 고무층</b><small>천연고무 + 카본 블랙 + 황 + 산화아연 + 가황 촉진제</small></div></div>
+<div class="ingredient-slots">
+<div class="ingredient-slot" data-need="rubber">천연고무</div>
+<div class="ingredient-slot" data-need="carbon">카본 블랙</div>
+<div class="ingredient-slot" data-need="sulfur">황</div>
+<div class="ingredient-slot" data-need="zinc">산화아연</div>
+<div class="ingredient-slot" data-need="accelerator">가황 촉진제</div>
+</div>
+</div>
+
+<div class="recipe" data-recipe="reinforce">
+<div class="recipehead"><span>🧵</span><div><b>③ 보강층</b><small>폴리에스터 섬유 + 나일론 실 + 접착제</small></div></div>
+<div class="ingredient-slots">
+<div class="ingredient-slot" data-need="fabric">폴리에스터 섬유</div>
+<div class="ingredient-slot" data-need="nylon">나일론 실</div>
+<div class="ingredient-slot" data-need="adhesive">접착제</div>
+</div>
+</div>
+
+<div class="recipe" data-recipe="cover">
+<div class="recipehead"><span>⬜</span><div><b>④ 외피 패널</b><small>합성가죽 + 접착제 + 안료</small></div></div>
+<div class="ingredient-slots">
+<div class="ingredient-slot" data-need="leather">합성가죽</div>
+<div class="ingredient-slot" data-need="adhesive">접착제</div>
+<div class="ingredient-slot" data-need="pigment">안료</div>
+</div>
+</div>
+
+</div>
+<div class="progress"><span id="makebar"></span></div>
+</div>
+</div>
+
+<div id="assembly" class="panel hidden">
+<h3>🏐 최종 배구공 조립대</h3>
+<p>직접 만든 부품을 알맞은 위치에 넣으세요!</p>
+<div class="assembly">
+<div>
+<div class="dropzone" data-component="bladder"><span>⚫</span><div><b>공기 주머니</b><small>완성 부품을 넣으세요</small></div></div>
+<div class="dropzone" data-component="core"><span>🟤</span><div><b>탄성 고무층</b><small>완성 부품을 넣으세요</small></div></div>
+<div class="dropzone" data-component="reinforce"><span>🧵</span><div><b>보강층</b><small>완성 부품을 넣으세요</small></div></div>
+<div class="dropzone" data-component="cover"><span>⬜</span><div><b>외피 패널</b><small>완성 부품을 넣으세요</small></div></div>
+</div>
+<div style="text-align:center;margin:auto">
+<div class="ball"></div><p><b>배구공 조립 진행도</b></p>
+<div class="progress"><span id="assemblybar"></span></div>
+</div>
+</div>
+<p id="assemblyMessage" class="message"></p>
+</div>
+
+<div id="inventory" class="panel hidden">
+<h3>📦 내가 만든 핵심 부품</h3>
+<p>완성한 부품을 끌어서 최종 조립대로 옮기세요.</p>
+<div id="components" class="component-list"></div>
+</div>
+
+<div class="actions">
+<button class="secondary" id="rulesGame">📖 규칙 보기</button>
+<button class="secondary" id="restart">처음으로</button>
+</div>
+</section>
+</div>
+
+<div id="rules" class="overlay hidden">
+<div class="modal">
+<h2>📖 게임 방법</h2>
+<ol>
+<li>난이도를 선택하고 게임을 시작합니다.</li>
+<li>1단계에서는 재료 12종류를 사용해 핵심 부품 4개를 만듭니다.</li>
+<li>공기 주머니: 부틸 고무 + 밸브 + 접착제.</li>
+<li>탄성 고무층: 천연고무 + 카본 블랙 + 황 + 산화아연 + 가황 촉진제.</li>
+<li>보강층: 폴리에스터 섬유 + 나일론 실 + 접착제.</li>
+<li>외피 패널: 합성가죽 + 접착제 + 안료.</li>
+<li>2단계에서 완성된 부품 4개를 최종 조립대에 넣습니다.</li>
+<li>잘못된 재료나 부품을 넣으면 3초가 감소합니다.</li>
+<li>시간 내에 모든 과정을 마치면 성공입니다!</li>
+</ol>
+<button class="primary" id="rulesClose">확인</button>
+</div>
+</div>
+
+<div id="result" class="overlay hidden">
+<div class="modal" style="text-align:center">
+<div style="font-size:55px" id="resultEmoji">🏆</div>
+<h2 id="resultTitle"></h2>
+<h2 id="resultText"></h2>
+<p id="resultSub"></p>
+<button class="primary" id="again">다시 도전하기</button>
+</div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+
+const names={
+rubber:"NR 천연고무",butyl:"부틸 고무",
+fabric:"폴리에스터 섬유",nylon:"나일론 실",
+leather:"합성가죽",valve:"공기 주입 밸브",
+adhesive:"접착제",sulfur:"황",carbon:"카본 블랙",
+zinc:"산화아연",accelerator:"가황 촉진제",
+pigment:"안료"
+};
+
+const recipes={
+bladder:["butyl","valve","adhesive"],
+core:["rubber","carbon","sulfur","zinc","accelerator"],
+reinforce:["fabric","nylon","adhesive"],
+cover:["leather","adhesive","pigment"]
+};
+
+const compNames={
+bladder:"공기 주머니",core:"탄성 고무층",
+reinforce:"보강층",cover:"외피 패널"
+};
+
+const compEmoji={
+bladder:"⚫",core:"🟤",reinforce:"🧵",cover:"⬜"
+};
+
+let selectedTime=60,timeLeft=60,timer=null;
+let score=0,slots={},made=new Set(),assembled=new Set(),ended=false;
+
+document.querySelectorAll(".level").forEach(b=>{
+ b.onclick=()=>{
+  document.querySelectorAll(".level").forEach(x=>x.classList.remove("selected"));
+  b.classList.add("selected");
+  selectedTime=Number(b.dataset.time);
+ };
+});
+
+function rules(){ $("#rules").classList.remove("hidden"); }
+function closeRules(){ $("#rules").classList.add("hidden"); }
+
+$("#rulesOpen").onclick=rules;
+$("#rulesGame").onclick=rules;
+$("#rulesClose").onclick=closeRules;
+
+function update(){
+ $("#time").textContent=timeLeft+"초";
+ $("#count").textContent=made.size+" / 4";
+ $("#score").textContent=score+"점";
+ $("#makebar").style.width=(made.size/4*100)+"%";
+ $("#assemblybar").style.width=(assembled.size/4*100)+"%";
+}
+
+function start(){
+ clearInterval(timer);
+ timeLeft=selectedTime;score=0;
+ slots={};made.clear();assembled.clear();ended=false;
+
+ $("#setup").classList.add("hidden");
+ $("#game").classList.remove("hidden");
+ $("#making").classList.remove("hidden");
+ $("#assembly").classList.add("hidden");
+ $("#inventory").classList.add("hidden");
+
+ $("#phase1").className="phase active";
+ $("#phase2").className="phase";
+
+ document.querySelectorAll(".recipe").forEach(r=>{
+  r.classList.remove("complete");
+  r.querySelectorAll(".ingredient-slot").forEach(s=>{
+   s.classList.remove("filled");
+   s.textContent=names[s.dataset.need];
+  });
+ });
+
+ document.querySelectorAll(".dropzone").forEach(z=>{
+  z.classList.remove("done");
+  z.innerHTML=`<span>${compEmoji[z.dataset.component]}</span>
+  <div><b>${compNames[z.dataset.component]}</b><small>완성 부품을 넣으세요</small></div>`;
+ });
+
+ $("#components").innerHTML="";
+ $("#message").textContent="14개의 재료를 정확한 위치에 넣으세요!";
+ update();
+
+ timer=setInterval(()=>{
+  if(ended)return;
+  timeLeft--;
+  update();
+  if(timeLeft<=0)finish(false);
+ },1000);
+}
+
+$("#start").onclick=start;
+
+$("#restart").onclick=()=>{
+ clearInterval(timer);
+ $("#game").classList.add("hidden");
+ $("#setup").classList.remove("hidden");
+};
+
+function wrong(msg){
+ timeLeft=Math.max(0,timeLeft-3);
+ $("#message").textContent=msg+" (3초 감소)";
+ update();
+ if(timeLeft<=0)finish(false);
+}
+
+function dropIngredient(recipeId,ingredient){
+ if(ended||made.has(recipeId))return;
+
+ const needed=recipes[recipeId];
+
+ if(!needed.includes(ingredient)){
+  wrong("잘못된 재료입니다!");
+  return;
+ }
+
+ slots[recipeId]??=[];
+
+ if(slots[recipeId].includes(ingredient)){
+  $("#message").textContent="이미 넣은 재료입니다.";
+  return;
+ }
+
+ slots[recipeId].push(ingredient);
+
+ const recipe=document.querySelector(`[data-recipe="${recipeId}"]`);
+ const target=[...recipe.querySelectorAll(".ingredient-slot")]
+ .find(s=>s.dataset.need===ingredient&&!s.classList.contains("filled"));
+
+ if(target){
+  target.classList.add("filled");
+  target.textContent="✓ "+names[ingredient];
+ }
+
+ score+=25;
+ $("#message").textContent=names[ingredient]+" 투입 완료!";
+
+ if(needed.every(n=>slots[recipeId].includes(n))){
+  made.add(recipeId);
+  recipe.classList.add("complete");
+  score+=100;
+  addComponent(recipeId);
+  $("#message").textContent="🎉 "+compNames[recipeId]+" 완성!";
+  update();
+
+  if(made.size===4)nextPhase();
+ }else update();
+}
+
+function addComponent(id){
+ const el=document.createElement("div");
+ el.className="component";
+ el.draggable=true;
+ el.dataset.component=id;
+
+ el.innerHTML=`<span>${compEmoji[id]}</span>
+ <b>${compNames[id]}</b><small>완성! 최종 조립대로 옮기세요</small>`;
+
+ el.addEventListener("dragstart",e=>{
+  e.dataTransfer.setData("component",id);
+ });
+
+ $("#components").appendChild(el);
+}
+
+function nextPhase(){
+ $("#making").classList.add("hidden");
+ $("#assembly").classList.remove("hidden");
+ $("#inventory").classList.remove("hidden");
+ $("#phase1").className="phase done";
+ $("#phase2").className="phase active";
+ $("#assemblyMessage").textContent="완성 부품 4개를 배구공에 조립하세요!";
+}
+
+function dropComponent(target,id){
+ if(ended||!made.has(id)||assembled.has(id))return;
+
+ if(target!==id){
+  wrong("잘못된 부품 위치입니다!");
+  return;
+ }
+
+ assembled.add(id);
+
+ const z=document.querySelector(
+  `.dropzone[data-component="${id}"]`
+ );
+
+ z.classList.add("done");
+ z.innerHTML=`<span>${compEmoji[id]}</span>
+ <div><b>${compNames[id]}</b><small>✓ 조립 완료</small></div>`;
+
+ const inv=document.querySelector(
+  `.component[data-component="${id}"]`
+ );
+ if(inv)inv.remove();
+
+ score+=150;
+ $("#assemblyMessage").textContent=compNames[id]+" 조립 성공!";
+ update();
+
+ if(assembled.size===4)finish(true);
+}
+
+// 마우스 드래그
+document.querySelectorAll(".material").forEach(el=>{
+ el.addEventListener("dragstart",e=>{
+  e.dataTransfer.setData("ingredient",el.dataset.id);
+ });
+});
+
+document.querySelectorAll(".recipe").forEach(r=>{
+ r.addEventListener("dragover",e=>e.preventDefault());
+ r.addEventListener("drop",e=>{
+  e.preventDefault();
+  const id=e.dataTransfer.getData("ingredient");
+  if(id)dropIngredient(r.dataset.recipe,id);
+ });
+});
+
+document.querySelectorAll(".dropzone").forEach(z=>{
+ z.addEventListener("dragover",e=>{
+  e.preventDefault();
+  z.style.borderColor="#276bd1";
+ });
+ z.addEventListener("dragleave",()=>{
+  z.style.borderColor="";
+ });
+ z.addEventListener("drop",e=>{
+  e.preventDefault();
+  z.style.borderColor="";
+  const id=e.dataTransfer.getData("component");
+  if(id)dropComponent(z.dataset.component,id);
+ });
+});
+
+function finish(success){
+ if(ended)return;
+ ended=true;
+ clearInterval(timer);
+
+ const bonus=success?timeLeft*5:0;
+ score+=bonus;
+
+ $("#resultEmoji").textContent=success?"🏆":"⏰";
+ $("#resultTitle").textContent=success?"배구공 완성!":"시간 종료!";
+ $("#resultText").textContent="최종 점수 "+score+"점";
+
+ $("#resultSub").textContent=success?
+ "핵심 부품 제작과 최종 조립에 성공했습니다! 남은 시간 보너스 "+bonus+"점!":
+ "핵심 부품 "+made.size+"/4개 제작, 배구공 "+assembled.size+"/4개 조립. 다시 도전하세요.";
+
+ $("#result").classList.remove("hidden");
+}
+
+$("#again").onclick=()=>{
+ $("#result").classList.add("hidden");
+ $("#game").classList.add("hidden");
+ $("#setup").classList.remove("hidden");
+};
+</script>
 </body>
 </html>
